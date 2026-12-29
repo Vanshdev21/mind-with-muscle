@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-rubber: #0d0d0e;
+  --color-rubber-2: #18191b;
+  --color-rubber-3: #26282b;
+  --color-steel: #c6c9cc;
+  --color-steel-mid: #a3a8ad;
+  --color-chalk: #f1f2f3;
+  --color-plate: #cc0000;
+  --color-plate-deep: #a30000;
+  --color-plate-lit: #ff5a4f;
+  --font-display: var(--font-bebas), Impact, sans-serif;
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --ease-clank: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@layer base {
+  html { background: var(--color-rubber); color: var(--color-chalk); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 18px; line-height: 1.5; font-weight: 500; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; line-height: 0.9; letter-spacing: 0; text-wrap: balance; }
+  ::selection { background: var(--color-plate); color: #fff; }
+  :focus-visible { outline: 3px solid var(--color-plate-lit); outline-offset: 3px; border-radius: 2px; }
+  .on-red :focus-visible, .on-light :focus-visible { outline-color: #0d0d0e; }
+  button { cursor: pointer; }
+  section[id] { scroll-margin-top: 72px; }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 56px); }
+  .floor { background-color: var(--color-rubber); background-image: url(/tex/floor.webp); background-size: 520px; }
+  .h-sec { font-size: clamp(46px, 6.4vw, 104px); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px; border-radius: 3px; font-weight: 700; font-size: 18px; transition: background-color .16s, color .16s, transform .16s var(--ease-clank); }
+  .btn:active { transform: translateY(2px); }
+  .btn-red { background: var(--color-plate); color: #fff; }
+  .btn-red:hover { background: var(--color-plate-deep); }
+  .btn-chalk { background: var(--color-chalk); color: var(--color-rubber); }
+  .btn-chalk:hover { background: #fff; }
+  .btn-black { background: var(--color-rubber); color: #fff; }
+  .btn-black:hover { background: var(--color-rubber-3); }
+  .btn:disabled { opacity: .55; cursor: progress; }
+  .link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--color-plate); font-weight: 600; }
+  .link:hover { text-decoration-color: currentColor; }
+}
+
+/* Hero geometry. The WebGL plate aligns itself to .plate-slot, so this is the single place to move it. */
+.hero { position: relative; height: 100svh; min-height: 640px; max-height: 1100px; overflow: hidden; }
+.plate-slot { position: absolute; left: 70%; top: 53%; width: min(96svh, 1056px, 62vw); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.plate-slot img { width: 100%; height: 100%; }
+.stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+html[data-stage='on'] .stage-canvas { opacity: 1; }
+html[data-stage='on'] .plate-slot img, html[data-intro='1'] .plate-slot img { opacity: 0; }
+.hero-man { position: absolute; left: 70%; bottom: 0; height: min(78svh, 860px); width: auto; max-width: none; transform: translateX(-50%); }
+.hero-copy { position: absolute; left: 0; right: 0; bottom: clamp(40px, 8svh, 84px); }
+.hero h1 { font-size: clamp(92px, min(15.4vw, 22.5svh), 250px); line-height: .82; }
+
+@media (max-width: 900px) {
+  .hero { min-height: 620px; max-height: 960px; }
+  .plate-slot { left: 50%; top: auto; bottom: -4svh; width: min(112vw, 58svh); transform: translateX(-50%); }
+  .hero-man { left: 50%; height: min(42svh, 400px); }
+  .hero-copy { bottom: auto; top: 84px; }
+  .hero h1 { font-size: min(29vw, 17svh); }
+}
+
+/* First visit: everything but the bar waits for the last plate. */
+html[data-intro='1'] { overflow: hidden; }
+html[data-intro='1'] .wait { opacity: 0; }
+html[data-intro='1'] .hero-man { opacity: 0; transform: translate(-50%, 14%); }
+html[data-intro='1'] .hero h1 span > span { transform: translateY(105%); }
+.wait { transition: opacity .5s .35s; }
+.hero-man { transition: transform .9s var(--ease-clank), opacity .35s; }
+.hero h1 > span { display: block; overflow: hidden; padding-top: .05em; margin-top: -.05em; }
+.hero h1 span > span { display: block; transition: transform .7s var(--ease-clank); }
+.hero h1 > span:nth-child(2) > span { transition-delay: .08s; }
+.hero h1 > span:nth-child(3) > span { transition-delay: .16s; }
+.loader { display: none; }
+html[data-intro='1'] .loader { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+}
